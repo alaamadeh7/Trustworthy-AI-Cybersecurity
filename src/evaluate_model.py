@@ -17,9 +17,9 @@ from sklearn.metrics import (
 )
 
 
-# ============================================================
+
 # 1. PATHS
-# ============================================================
+
 
 DATA_DIR = r"E:\Trustworthy_AI_Cybersecurity\processed"
 
@@ -30,9 +30,8 @@ RESULTS_DIR = r"E:\Trustworthy_AI_Cybersecurity\results"
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
 
-# ============================================================
+
 # 2. LOAD TEST DATA
-# ============================================================
 
 print("=" * 60)
 print("MLP MODEL EVALUATION")
@@ -52,9 +51,8 @@ print("X_test Shape:", X_test.shape)
 print("y_test Shape:", y_test.shape)
 
 
-# ============================================================
+
 # 3. LOAD LABEL MAPPING
-# ============================================================
 
 mapping_path = os.path.join(
     DATA_DIR,
@@ -76,9 +74,7 @@ for index, name in enumerate(class_names):
     print(index, ":", name)
 
 
-# ============================================================
 # 4. LOAD BEST MODEL
-# ============================================================
 
 print("\nLoading best MLP model...")
 
@@ -87,9 +83,7 @@ model = tf.keras.models.load_model(MODEL_PATH)
 print("Model loaded successfully.")
 
 
-# ============================================================
 # 5. PREDICTIONS
-# ============================================================
 
 print("\nGenerating predictions...")
 
@@ -104,9 +98,8 @@ y_pred = np.argmax(y_prob, axis=1)
 print("Predictions completed.")
 
 
-# ============================================================
+
 # 6. CALCULATE METRICS
-# ============================================================
 
 print("\nCalculating evaluation metrics...")
 
@@ -155,9 +148,7 @@ f1_weighted = f1_score(
 )
 
 
-# ============================================================
 # 7. PRINT OVERALL RESULTS
-# ============================================================
 
 print("\n" + "=" * 60)
 print("OVERALL TEST RESULTS")
@@ -175,9 +166,9 @@ print(f"Weighted Recall:    {recall_weighted:.4f}")
 print(f"Weighted F1-score:  {f1_weighted:.4f}")
 
 
-# ============================================================
+
 # 8. CLASSIFICATION REPORT
-# ============================================================
+# 
 
 print("\n" + "=" * 60)
 print("CLASSIFICATION REPORT")
@@ -204,9 +195,7 @@ report_df.to_csv(
 )
 
 
-# ============================================================
 # 9. CONFUSION MATRIX
-# ============================================================
 
 print("\nGenerating Confusion Matrix...")
 
@@ -261,9 +250,7 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
 # 10. SAVE OVERALL METRICS
-# ============================================================
 
 metrics = {
     "accuracy": float(accuracy),
@@ -285,9 +272,7 @@ with open(
     json.dump(metrics, file, indent=4)
 
 
-# ============================================================
 # 11. FINAL SUMMARY
-# ============================================================
 
 print("\n" + "=" * 60)
 print("MODEL EVALUATION COMPLETED")

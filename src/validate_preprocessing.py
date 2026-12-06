@@ -3,9 +3,6 @@ import os
 import numpy as np
 import pandas as pd
 
-# ============================================================
-# PATHS
-# ============================================================
 
 DATA_DIR = r"E:\Trustworthy_AI_Cybersecurity\processed"
 
@@ -14,9 +11,7 @@ print("PREPROCESSING VALIDATION")
 print("=" * 60)
 
 
-# ============================================================
 # 1. CHECK CLASS DISTRIBUTION
-# ============================================================
 
 print("\n1. CLASS DISTRIBUTION")
 
@@ -47,9 +42,8 @@ print("\nClass Distribution:")
 print(summary.to_string())
 
 
-# ============================================================
+
 # 2. CHECK CLASS IMBALANCE
-# ============================================================
 
 print("\n2. CLASS IMBALANCE ANALYSIS")
 
@@ -78,9 +72,7 @@ else:
     print("None")
 
 
-# ============================================================
 # 3. CHECK ARRAY SHAPES
-# ============================================================
 
 print("\n3. ARRAY SHAPE VALIDATION")
 
@@ -104,9 +96,7 @@ for filename in files:
     print(filename, ":", arrays[filename].shape)
 
 
-# ============================================================
 # 4. CHECK DATA CONSISTENCY
-# ============================================================
 
 print("\n4. DATA CONSISTENCY")
 
@@ -141,9 +131,7 @@ for split_name, x_file, y_file in splits:
     print("Labels valid:", np.all((y >= 0) & (y < 10)))
 
 
-# ============================================================
 # 5. CHECK LOG TRANSFORMATION
-# ============================================================
 
 print("\n5. LOG TRANSFORMATION")
 
@@ -161,9 +149,7 @@ print("Transformed Features:", len(log_features))
 print("Remaining Features:", 65 - len(log_features))
 
 
-# ============================================================
 # FINAL RESULT
-# ============================================================
 
 print("\n" + "=" * 60)
 print("VALIDATION CHECK COMPLETED")

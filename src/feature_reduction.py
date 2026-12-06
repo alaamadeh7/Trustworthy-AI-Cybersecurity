@@ -2,9 +2,7 @@
 from pathlib import Path
 import pandas as pd
 
-# ==========================================
 # 1. PROJECT PATHS
-# ==========================================
 
 DATA_PATH = Path(
     r"E:\Trustworthy_AI_Cybersecurity\results\clean_dataset.csv.gz"
@@ -22,9 +20,8 @@ print("=" * 60)
 print("FEATURE REDUCTION")
 print("=" * 60)
 
-# ==========================================
 # 2. LOAD DATASET
-# ==========================================
+
 
 print("\nLoading cleaned dataset...")
 
@@ -41,9 +38,9 @@ y = df["Label"]
 
 original_features = X.shape[1]
 
-# ==========================================
+
 # 3. REMOVE CONSTANT FEATURES
-# ==========================================
+ 
 
 print("\nRemoving constant features...")
 
@@ -70,9 +67,7 @@ print("Removed Constant Features:")
 for col in constant_features:
     print("-", col)
 
-# ==========================================
 # 4. REMOVE DUPLICATE FEATURES
-# ==========================================
 
 print("\nRemoving duplicate features...")
 
@@ -122,9 +117,7 @@ for duplicate, original in duplicate_pairs.items():
             f"to {original}. Keeping it."
         )
 
-# ==========================================
 # 5. COMBINE FEATURES AND LABEL
-# ==========================================
 
 reduced_df = X.copy()
 
@@ -139,9 +132,9 @@ print("Remaining Features:", final_features)
 
 print("\nReduced Dataset Shape:", reduced_df.shape)
 
-# ==========================================
+
 # 6. SAVE REDUCED DATASET
-# ==========================================
+
 
 print("\nSaving reduced dataset...")
 
@@ -155,9 +148,8 @@ reduced_df.to_csv(
     compression="gzip"
 )
 
-# ==========================================
 # 7. SAVE REMOVAL REPORT
-# ==========================================
+# 
 
 removed_report = pd.DataFrame({
     "Feature": constant_features + removed_duplicates,
@@ -172,9 +164,9 @@ removed_report.to_csv(
     index=False
 )
 
-# ==========================================
+# 
 # 8. FINAL SUMMARY
-# ==========================================
+# 
 
 print("\n" + "=" * 60)
 print("FEATURE REDUCTION COMPLETED")

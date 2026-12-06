@@ -3,9 +3,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-# =====================================
 # 1. PATHS
-# =====================================
 
 DATA_PATH = Path(
     r"E:\Trustworthy_AI_Cybersecurity\results\clean_dataset.csv.gz"
@@ -21,9 +19,7 @@ print("=" * 60)
 print("FEATURE ANALYSIS")
 print("=" * 60)
 
-# =====================================
 # 2. LOAD DATA
-# =====================================
 
 print("\nLoading dataset...")
 
@@ -36,9 +32,7 @@ print("Dataset Shape:", df.shape)
 print("Features:", X.shape[1])
 
 
-# =====================================
 # 3. DUPLICATE COLUMNS
-# =====================================
 
 print("\nChecking duplicate columns...")
 
@@ -66,9 +60,7 @@ duplicate_report.to_csv(
     index=False
 )
 
-# =====================================
 # 4. CONSTANT FEATURES
-# =====================================
 
 print("\nChecking constant features...")
 
@@ -79,9 +71,8 @@ constant_features = [
 
 print("Constant Features:", constant_features)
 
-# =====================================
 # 5. CORRELATION ANALYSIS
-# =====================================
+
 
 print("\nCalculating correlation...")
 
@@ -111,9 +102,8 @@ high_correlation = [
 print("Features with correlation > 0.95:")
 print(high_correlation)
 
-# =====================================
 # 6. FEATURE STATISTICS
-# =====================================
+
 
 print("\nGenerating feature statistics...")
 
@@ -125,11 +115,8 @@ feature_stats.to_csv(
     OUTPUT_PATH / "feature_statistics.csv"
 )
 
-# =====================================
-#
-# =====================================
+
 # 7. SAVE REPORTS
-# =====================================
 
 # Save duplicate feature pairs
 duplicate_report.to_csv(

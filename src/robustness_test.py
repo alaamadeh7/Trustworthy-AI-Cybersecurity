@@ -14,9 +14,7 @@ from sklearn.metrics import (
 )
 
 
-# ============================================================
 # 1. PATHS AND SETTINGS
-# ============================================================
 
 BASE_DIR = r"E:\Trustworthy_AI_Cybersecurity"
 
@@ -41,9 +39,7 @@ NUM_CLASSES = 10
 np.random.seed(RANDOM_SEED)
 
 
-# ============================================================
 # 2. LOAD TEST DATA
-# ============================================================
 
 print("=" * 60)
 print("GAUSSIAN NOISE ROBUSTNESS TEST")
@@ -64,9 +60,7 @@ model = tf.keras.models.load_model(MODEL_PATH)
 print("Model loaded successfully.")
 
 
-# ============================================================
 # 3. ROBUSTNESS TESTING
-# ============================================================
 
 print("\nStarting Gaussian Noise Testing...")
 
@@ -165,9 +159,8 @@ for noise_level in NOISE_LEVELS:
     print(f"Weighted F1:       {weighted_f1:.4f}")
 
 
-# ============================================================
 # 4. SAVE RESULTS
-# ============================================================
+
 
 results_df = pd.DataFrame(results)
 
@@ -185,9 +178,8 @@ print("=" * 60)
 print(results_df.to_string(index=False))
 
 
-# ============================================================
+
 # 5. CALCULATE PERFORMANCE DROP
-# ============================================================
 
 baseline_accuracy = results_df.loc[
     results_df["Noise Level"] == 0.0,
@@ -215,9 +207,8 @@ drop_path = os.path.join(
 results_df.to_csv(drop_path, index=False)
 
 
-# ============================================================
 # 6. VISUALIZE RESULTS
-# ============================================================
+
 
 plt.figure(figsize=(10, 6))
 
@@ -257,9 +248,7 @@ plt.savefig(plot_path, dpi=300)
 plt.close()
 
 
-# ============================================================
 # 7. FINAL SUMMARY
-# ============================================================
 
 print("\n" + "=" * 60)
 print("ROBUSTNESS TEST COMPLETED")

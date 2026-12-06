@@ -16,9 +16,8 @@ from sklearn.metrics import (
 )
 
 
-# ============================================================
 # 1. PATHS AND SETTINGS
-# ============================================================
+
 
 BASE_DIR = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
@@ -50,9 +49,8 @@ print("TRUSTWORTHY AI - MODEL CALIBRATION")
 print("=" * 65)
 
 
-# ============================================================
+
 # 2. LOAD LABEL MAPPING
-# ============================================================
 
 with open(MAPPING_PATH, "r") as file:
     label_mapping = json.load(file)
@@ -69,9 +67,9 @@ for index, name in enumerate(class_names):
     print(index, ":", name)
 
 
-# ============================================================
+
 # 3. METRIC FUNCTIONS
-# ============================================================
+
 
 def calculate_ece(y_true, probabilities, num_bins=15):
 
@@ -190,9 +188,9 @@ def calculate_metrics(y_true, probabilities):
     }
 
 
-# ============================================================
+
 # 4. RELIABILITY DATA
-# ============================================================
+
 
 def get_reliability_data(
     y_true,
@@ -266,9 +264,7 @@ def get_reliability_data(
     return pd.DataFrame(rows)
 
 
-# ============================================================
 # 5. LOAD DATA
-# ============================================================
 
 print("\nLoading datasets...")
 
@@ -282,9 +278,7 @@ print("Validation:", X_val.shape)
 print("Test:", X_test.shape)
 
 
-# ============================================================
 # 6. LOAD MODEL
-# ============================================================
 
 print("\nLoading MLP model...")
 
@@ -295,9 +289,7 @@ model = tf.keras.models.load_model(
 print("Model loaded successfully.")
 
 
-# ============================================================
 # 7. GENERATE PROBABILITIES
-# ============================================================
 
 print("\nGenerating validation predictions...")
 
@@ -318,9 +310,7 @@ test_probabilities = model.predict(
 print("Predictions completed.")
 
 
-# ============================================================
 # 8. TEMPERATURE OPTIMIZATION
-# ============================================================
 
 print("\nOptimizing Temperature using Validation Set...")
 
@@ -361,9 +351,7 @@ optimal_temperature = float(
 print("Optimal Temperature:", optimal_temperature)
 
 
-# ============================================================
 # 9. APPLY CALIBRATION
-# ============================================================
 
 calibrated_probabilities = softmax(
     test_logits / optimal_temperature,
@@ -371,9 +359,7 @@ calibrated_probabilities = softmax(
 )
 
 
-# ============================================================
 # 10. BEFORE AND AFTER METRICS
-# ============================================================
 
 print("\nCalculating metrics...")
 
@@ -421,9 +407,7 @@ print("=" * 65)
 print(comparison_df.round(6).to_string())
 
 
-# ============================================================
 # 11. PER-CLASS COMPARISON TABLE
-# ============================================================
 
 print("\nCalculating per-class results...")
 
@@ -517,9 +501,7 @@ print(
 )
 
 
-# ============================================================
 # 12. CONFIDENCE BIN TABLE
-# ============================================================
 
 reliability_before = get_reliability_data(
     y_test,
@@ -552,9 +534,8 @@ reliability_after.to_csv(
 print("\nReliability bin tables saved.")
 
 
-# ============================================================
+
 # 13. GRAPH 1 - RELIABILITY DIAGRAM
-# ============================================================
 
 print("\nGenerating Reliability Diagram...")
 
@@ -608,9 +589,7 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
 # 14. GRAPH 2 - METRICS COMPARISON
-# ============================================================
 
 print("Generating Metrics Comparison Chart...")
 
@@ -674,9 +653,7 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
 # 15. GRAPH 3 - CONFIDENCE DISTRIBUTION
-# ============================================================
 
 print("Generating Confidence Distribution...")
 
@@ -729,9 +706,7 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
 # 16. GRAPH 4 - PER CLASS CONFIDENCE VS ACCURACY
-# ============================================================
 
 print("Generating Per-Class Calibration Chart...")
 
@@ -806,9 +781,7 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
 # 17. SAVE SUMMARY
-# ============================================================
 
 summary = {
     "optimal_temperature": optimal_temperature,
@@ -836,9 +809,7 @@ with open(
     )
 
 
-# ============================================================
 # 18. FINAL OUTPUT
-# ============================================================
 
 print("\n" + "=" * 65)
 print("CALIBRATION ANALYSIS COMPLETED SUCCESSFULLY")

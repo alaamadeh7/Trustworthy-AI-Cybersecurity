@@ -26,9 +26,7 @@ from sklearn.metrics import (
 warnings.filterwarnings("ignore")
 
 
-# ============================================================
 # 1. PATHS AND SETTINGS
-# ============================================================
 
 PROJECT_DIR = Path.cwd()
 
@@ -50,9 +48,7 @@ np.random.seed(RANDOM_SEED)
 tf.random.set_seed(RANDOM_SEED)
 
 
-# ============================================================
 # 2. LOAD DATA AND MODEL
-# ============================================================
 
 print("=" * 65)
 print("TRUSTWORTHY AI - OOD DETECTION")
@@ -82,9 +78,7 @@ number_of_classes = model.output_shape[-1]
 print("Number of classes:", number_of_classes)
 
 
-# ============================================================
 # 3. BUILD LOGITS MODEL
-# ============================================================
 
 print("\nBuilding logits model...")
 
@@ -126,9 +120,7 @@ logits_model = Model(
 print("Logits model created successfully.")
 
 
-# ============================================================
 # 4. VERIFY LOGITS MODEL
-# ============================================================
 
 print("\nVerifying logits model...")
 
@@ -164,9 +156,7 @@ if difference > 1e-5:
 print("Logits verification passed.")
 
 
-# ============================================================
 # 5. BATCH PREDICTION FUNCTION
-# ============================================================
 
 def get_logits(data):
 
@@ -181,9 +171,7 @@ def get_logits(data):
     return predictions
 
 
-# ============================================================
 # 6. OOD SCORING METHODS
-# ============================================================
 
 def calculate_msp_score(logits):
     """
@@ -235,9 +223,7 @@ def calculate_energy_score(logits):
     return energy
 
 
-# ============================================================
 # 7. CALCULATE VALIDATION ID SCORES
-# ============================================================
 
 print("\nCalculating validation scores...")
 
@@ -270,9 +256,7 @@ for method_name, scoring_function in scoring_methods.items():
 print("\nValidation thresholds calculated.")
 
 
-# ============================================================
 # 8. GENERATE SYNTHETIC OOD DATA
-# ============================================================
 
 def generate_noisy_data(data, noise_level):
 
@@ -305,9 +289,7 @@ def generate_noisy_data(data, noise_level):
     return noisy_data
 
 
-# ============================================================
 # 9. EVALUATION FUNCTION
-# ============================================================
 
 def evaluate_ood(id_scores, ood_scores, threshold):
 
@@ -380,9 +362,7 @@ def evaluate_ood(id_scores, ood_scores, threshold):
     }
 
 
-# ============================================================
 # 10. RUN OOD EXPERIMENTS
-# ============================================================
 
 print("\n" + "=" * 65)
 print("RUNNING OOD EXPERIMENTS")
@@ -502,9 +482,9 @@ for noise_level in NOISE_LEVELS:
     del ood_logits
 
 
-# ============================================================
+
 # 11. SAVE RESULTS
-# ============================================================
+
 
 results_df = pd.DataFrame(all_results)
 
@@ -567,9 +547,8 @@ with open(summary_path, "w", encoding="utf-8") as file:
 print(f"\nOOD summary saved successfully:")
 print(summary_path)
 
-# ============================================================
 # 12. ROC CURVES
-# ============================================================
+
 
 print("\nGenerating ROC curves...")
 
@@ -610,9 +589,8 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
 # 13. PRECISION-RECALL CURVES
-# ============================================================
+
 
 print("Generating Precision-Recall curves...")
 
@@ -646,9 +624,9 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
+
 # 14. METRICS COMPARISON
-# ============================================================
+
 
 print("Generating metrics comparison...")
 
@@ -703,9 +681,7 @@ for metric in metrics_to_plot:
     plt.close()
 
 
-# ============================================================
 # 15. CONFUSION MATRICES
-# ============================================================
 
 print("Generating confusion matrices...")
 
@@ -770,9 +746,8 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
+
 # 16. FINAL SUMMARY
-# ============================================================
 
 print("\n" + "=" * 65)
 print("OOD DETECTION COMPLETED SUCCESSFULLY")

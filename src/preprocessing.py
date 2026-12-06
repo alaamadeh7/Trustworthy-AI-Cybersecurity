@@ -9,9 +9,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, RobustScaler
 
 
-# ============================================================
 # 1. PATHS AND SETTINGS
-# ============================================================
 
 DATA_PATH = r"E:\Trustworthy_AI_Cybersecurity\results\feature_reduced_dataset.csv.gz"
 
@@ -22,9 +20,7 @@ RANDOM_STATE = 42
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
-# ============================================================
 # 2. LOAD DATASET
-# ============================================================
 
 print("=" * 60)
 print("DATA PREPROCESSING")
@@ -44,9 +40,8 @@ print("Number of Features:", X.shape[1])
 print("Number of Classes:", y.nunique())
 
 
-# ============================================================
+
 # 3. ENCODE TARGET LABELS
-# ============================================================
 
 print("\nEncoding target labels...")
 
@@ -70,9 +65,8 @@ for label, index in label_mapping.items():
     print(f"{label}: {index}")
 
 
-# ============================================================
+
 # 4. TRAIN / VALIDATION / TEST SPLIT
-# ============================================================
 
 print("\nSplitting dataset...")
 
@@ -100,9 +94,8 @@ print("Validation Samples:", len(X_val))
 print("Testing Samples:", len(X_test))
 
 
-# ============================================================
 # 5. LOG TRANSFORMATION
-# ============================================================
+
 
 print("\nChecking feature skewness...")
 
@@ -149,9 +142,7 @@ with open(
     json.dump(log_features, file, indent=4)
 
 
-# ============================================================
 # 6. ROBUST SCALING
-# ============================================================
 
 print("\nApplying RobustScaler...")
 
@@ -176,9 +167,7 @@ joblib.dump(
 )
 
 
-# ============================================================
 # 7. SAVE PROCESSED DATA
-# ============================================================
 
 print("\nSaving processed datasets...")
 
@@ -213,9 +202,8 @@ np.save(
 )
 
 
-# ============================================================
+
 # 8. SAVE CLASS DISTRIBUTION REPORT
-# ============================================================
 
 print("\nCreating class distribution report...")
 
@@ -244,9 +232,7 @@ report_df.to_csv(
 )
 
 
-# ============================================================
 # 9. FINAL SUMMARY
-# ============================================================
 
 print("\n" + "=" * 60)
 print("PREPROCESSING COMPLETED SUCCESSFULLY")

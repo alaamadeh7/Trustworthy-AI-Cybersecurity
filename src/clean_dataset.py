@@ -3,9 +3,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-# ==========================================
 # 1. PROJECT PATHS
-# ==========================================
 
 DATASET_PATH = Path("dl project dataset")
 
@@ -19,9 +17,8 @@ CLEAN_FILE = OUTPUT_PATH / "clean_dataset.csv.gz"
 
 CHUNK_SIZE = 100_000
 
-# ==========================================
+
 # 2. TARGET CLASSES
-# ==========================================
 
 TARGET_CLASSES = {
     "BENIGN",
@@ -36,9 +33,7 @@ TARGET_CLASSES = {
     "Heartbleed",
 }
 
-# ==========================================
 # 3. CHECK DATASET
-# ==========================================
 
 csv_files = sorted(DATASET_PATH.glob("*.csv"))
 
@@ -61,9 +56,7 @@ print("=" * 60)
 print("CICIDS2017 - DATA CLEANING")
 print("=" * 60)
 
-# ==========================================
 # 4. PROCESS FILES IN CHUNKS
-# ==========================================
 
 for file in csv_files:
 
@@ -139,9 +132,8 @@ for file in csv_files:
 
     print(f"Finished: {file.name}")
 
-# ==========================================
 # 5. CLEANING SUMMARY
-# ==========================================
+
 
 print("\n" + "=" * 60)
 print("CLEANING SUMMARY")
@@ -163,9 +155,7 @@ for label, count in sorted(
 
     print(f"{label}: {count:,}")
 
-# ==========================================
 # 6. SAVE SUMMARY REPORT
-# ==========================================
 
 summary = pd.DataFrame(
     list(label_counts.items()),
