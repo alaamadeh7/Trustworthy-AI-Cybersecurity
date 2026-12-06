@@ -1,0 +1,22 @@
+{
+    "optimal_temperature": 1.0849496507208536,
+    "validation_nll": 0.014281209004045751,
+    "test_before_calibration": {
+        "Accuracy": 0.9930674759353217,
+        "Macro F1": 0.7471777790826838,
+        "ECE": 0.0028119369579603266,
+        "Brier Score": 0.00802362896502018,
+        "NLL": 0.014492957852780819
+    },
+    "test_after_calibration": {
+        "Accuracy": 0.9930674759353217,
+        "Macro F1": 0.7471777790826838,
+        "ECE": 0.00249442181630914,
+        "Brier Score": 0.007942106574773788,
+        "NLL": 0.014358741231262684
+    },
+    "number_of_bins": 15,
+    "calibration_method": "Temperature Scaling",
+    "temperature_fitted_on": "Validation Set",
+    "final_evaluation_on": "Test Set"
+}

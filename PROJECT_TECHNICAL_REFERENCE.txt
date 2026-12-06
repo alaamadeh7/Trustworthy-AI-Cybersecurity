@@ -1,0 +1,437 @@
+TRUSTWORTHY AI FOR CYBERSECURITY PROJECT TECHNICAL REFERENCE
+================================
+
+Purpose
+
+This document is a central reference for understanding the project, its
+pipeline, dataset, preprocessing, model architecture, evaluation,
+trustworthiness experiments, outputs, and known limitations. It is based
+on the project details and execution results recorded during
+development. Always treat the actual source code and saved CSV/JSON
+outputs as the final authority if a value differs.
+
+1. PROJECT OVERVIEW
+
+Project title: Trustworthy AI for Cybersecurity: A Deep Learning-Based
+Network Intrusion Detection System
+
+Main goal: Build a multiclass network intrusion detection model using
+CICIDS2017 network-flow features, then evaluate not only predictive
+performance but also robustness, probability calibration, and
+out-of-distribution (OOD) detection.
+
+Main pipeline: Raw CICIDS2017 CSV files -> Dataset inspection and audit
+-> Cleaning and label filtering -> Feature analysis and reduction ->
+Train/validation/test split -> Signed log transformation -> Robust
+scaling -> MLP training -> Test evaluation -> Gaussian-noise robustness
+experiment -> Temperature-scaling calibration -> OOD detection
+comparison (MSP, Predictive Entropy, Energy) -> CSV/JSON reports and
+plots
+
+Important scope note: The project uses 10 selected classes. It does not
+claim to classify all original CICIDS2017 labels. Five low-frequency Web
+Attack / Patator labels were excluded from this particular 10-class
+experiment.
+
+2. DATASET
+
+Dataset: CICIDS2017 (network traffic / intrusion detection flow
+records).
+
+Raw dataset observed in this project: - Rows: 2,830,743 - Columns: 79 -
+Label column: Label - Feature columns before reduction: 78
+
+Selected 10 classes and encoded labels: 0 BENIGN 1 Bot 2 DDoS 3 DoS
+GoldenEye 4 DoS Hulk 5 DoS Slowhttptest 6 DoS slowloris 7 Heartbleed 8
+Infiltration 9 PortScan
+
+Five excluded labels: - FTP-Patator - SSH-Patator - Web Attack – Brute
+Force - Web Attack – XSS - Web Attack – Sql Injection
+
+The exact original strings can contain character-encoding differences in
+the CSV. Use label_mapping.json and the audit reports for the actual
+encoded mapping.
+
+3. DATA CLEANING
+
+Observed data quality issues in the raw data: - Missing values: Flow
+Bytes/s had 1,358 missing values. - Infinite values: Flow Packets/s had
+2,867 infinite values; Flow Bytes/s had 1,509 infinite values.
+
+Cleaning procedure: - Processed the selected 10 classes. - Replaced
+positive and negative infinity with missing values. - Removed rows with
+invalid numeric feature values. - Wrote the cleaned dataset as a
+compressed CSV to save disk space.
+
+Observed results: - Original rows: 2,830,743 - Cleaned retained rows:
+2,811,864 - Invalid rows removed from selected classes: 2,864 -
+Compressed cleaned file: approximately 225.58 MB
+
+Validation confirmed: - 2,811,864 rows - 79 columns (78 features +
+Label) - No missing values - No infinite values
+
+4. FEATURE ANALYSIS AND REDUCTION
+
+Initial feature count: 78.
+
+Feature analysis checked: - Duplicate columns - Constant columns -
+Highly correlated features
+
+Observed: - 33 duplicate feature pairs were identified during
+analysis. - 8 constant features were removed. - 5 exact duplicate
+features were removed. - Final feature count: 65.
+
+Constant features removed: - Bwd PSH Flags - Bwd URG Flags - Fwd Avg
+Bytes/Bulk - Fwd Avg Packets/Bulk - Fwd Avg Bulk Rate - Bwd Avg
+Bytes/Bulk - Bwd Avg Packets/Bulk - Bwd Avg Bulk Rate
+
+Exact duplicate features removed: - SYN Flag Count (identical to Fwd PSH
+Flags) - CWE Flag Count (identical to Fwd URG Flags) - Fwd Header
+Length.1 (identical to Fwd Header Length) - Subflow Fwd Packets
+(identical to Total Fwd Packets) - Subflow Bwd Packets (identical to
+Total Backward Packets)
+
+Reduced dataset shape: - 2,811,864 rows - 65 feature columns + Label =
+66 columns
+
+Note: Highly correlated features were inspected but not automatically
+removed merely because their correlation was high.
+
+5. PREPROCESSING
+
+Train/validation/test split: - Training: 70% = 1,968,304 rows -
+Validation: 15% = 421,780 rows - Test: 15% = 421,780 rows - Stratified
+split was used to preserve class proportions as far as possible.
+
+Transformations: A) Signed log transformation: sign(x) * log(1 + abs(x))
+Applied to 63 skewed features selected using an absolute skewness
+threshold > 1. The skewness assessment used a training-data sample.
+
+B)  RobustScaler: Fitted on training data only, then applied to
+    validation and test data. Robust scaling uses robust statistics
+    (median and interquartile range) and is less sensitive to extreme
+    values than standard mean/variance scaling.
+
+C)  Data type: Feature arrays were stored as float32.
+
+Important leakage-prevention detail: The scaler was fitted on the
+training set only. Validation data was used for validation/model
+selection and calibration threshold fitting; the test set was used for
+final evaluation experiments.
+
+Saved preprocessing artifacts: - X_train.npy - y_train.npy - X_val.npy -
+y_val.npy - X_test.npy - y_test.npy - robust_scaler.pkl -
+label_mapping.json - log_features.json - class_distribution_report.csv
+
+6. CLASS IMBALANCE
+
+The dataset is highly imbalanced. The observed majority/minority
+training-class ratio was approximately 206,483.64.
+
+Very small classes: - Heartbleed: 8 training, 2 validation, 1 test
+examples. - Infiltration: 25 training, 5 validation, 6 test examples.
+
+Class weights were calculated using a square-root inverse-frequency
+approach and capped at 20. SMOTE was not applied to the extremely small
+classes.
+
+Interpretation: Metrics for very rare classes are unstable because there
+are very few examples. In particular, a test support of one Heartbleed
+example is not enough to establish reliable generalization performance
+for that class.
+
+7. MACHINE LEARNING VS DEEP LEARNING
+
+Machine Learning (ML): A broad field in which algorithms learn patterns
+from data. Examples include Logistic Regression, Decision Trees, Random
+Forests, and Support Vector Machines. Many traditional ML workflows rely
+on explicit feature engineering and may use shallower model structures.
+
+Deep Learning (DL): A subfield of ML based on neural networks with
+multiple layers. Deep models learn hierarchical representations through
+stacked trainable layers. Examples include MLPs, CNNs, and RNNs.
+
+This project’s main classifier: A Multilayer Perceptron (MLP), which is
+a feed-forward deep neural network for tabular network-flow features. It
+is the project’s deep-learning model; it should not be described as a
+CNN or RNN.
+
+8. MLP MODEL ARCHITECTURE
+
+Input: - 65 numeric features
+
+Hidden block 1: - Dense: 512 units, ReLU - L2 regularization: 0.001 -
+Batch Normalization - Dropout: 0.40
+
+Hidden block 2: - Dense: 256 units, ReLU - L2 regularization: 0.001 -
+Batch Normalization - Dropout: 0.30
+
+Hidden block 3: - Dense: 128 units, ReLU - L2 regularization: 0.001 -
+Batch Normalization - Dropout: 0.20
+
+Hidden block 4: - Dense: 64 units, ReLU - L2 regularization: 0.001 -
+Batch Normalization - Dropout: 0.20
+
+Output: - Dense: 10 units - Softmax activation - One output probability
+per selected class
+
+Architecture flow: 65 input features -> Dense(512, ReLU) -> BatchNorm ->
+Dropout(0.40) -> Dense(256, ReLU) -> BatchNorm -> Dropout(0.30) ->
+Dense(128, ReLU) -> BatchNorm -> Dropout(0.20) -> Dense(64, ReLU) ->
+BatchNorm -> Dropout(0.20) -> Dense(10, Softmax) -> Predicted class and
+class probabilities
+
+Training configuration: - Optimizer: Adam - Learning rate: 0.001 - Loss:
+Sparse Categorical Crossentropy - Main metric: Accuracy - Epoch limit:
+50 - Batch size: 1,024 - EarlyStopping: patience 5 - ReduceLROnPlateau:
+factor 0.5, patience 2, minimum learning rate 0.00001 - Best model
+selected using validation loss. - Class weights were used to reduce the
+effect of imbalance.
+
+Observed training: - Best validation loss: approximately 0.02071 at
+epoch 47. - Maximum validation accuracy: approximately 0.9970 at epoch
+26. - Final epoch 50 training accuracy: approximately 0.9937. - Final
+epoch 50 validation accuracy: approximately 0.9932.
+
+Saved models: - best_mlp_model.keras - final_mlp_model.keras Training
+history: - mlp_training_history.csv
+
+9. TEST-SET EVALUATION
+
+Test set size: 421,780.
+
+Overall metrics: - Accuracy: 0.993067 (99.31%) - Macro Precision:
+0.729529 (72.95%) - Macro Recall: 0.908953 (90.90%) - Macro F1: 0.747178
+(74.72%) - Weighted Precision: 0.9973 (99.73%) - Weighted Recall: 0.9931
+(99.31%) - Weighted F1: 0.9950 (99.50%)
+
+Why Macro F1 is much lower than Weighted F1: The class distribution is
+highly imbalanced. Weighted metrics are strongly influenced by the very
+large BENIGN class, while macro metrics give each class equal weight.
+Bot, Heartbleed, and Infiltration have much weaker or unstable
+precision/F1 results due to rare examples and class overlap.
+
+Per-class test results (Precision / Recall / F1 / Support): - BENIGN:
+0.9999 / 0.9918 / 0.9958 / 340,698 - Bot: 0.1234 / 0.9795 / 0.2192 /
+293 - DDoS: 0.9992 / 0.9994 / 0.9993 / 19,204 - DoS GoldenEye: 0.9367 /
+0.9968 / 0.9658 / 1,544 - DoS Hulk: 0.9862 / 0.9989 / 0.9925 / 34,519 -
+DoS Slowhttptest: 0.9524 / 0.9709 / 0.9616 / 825 - DoS slowloris: 0.9630
+/ 0.9862 / 0.9744 / 870 - Heartbleed: 0.0909 / 1.0000 / 0.1667 / 1 -
+Infiltration: 0.2500 / 0.1667 / 0.2000 / 6 - PortScan: 0.9937 / 0.9994 /
+0.9965 / 23,820
+
+10. GAUSSIAN NOISE ROBUSTNESS
+
+Purpose: Test how predictions change when synthetic Gaussian noise is
+added to the preprocessed test features.
+
+Noise levels: 0, 0.01, 0.05, 0.1, 0.2, 0.5
+
+Observed metrics: Noise | Accuracy | Macro Precision | Macro Recall |
+Macro F1 | Weighted F1 0.00 | 0.993067 | 0.729529 | 0.908953 | 0.747178
+| 0.994953 0.01 | 0.993113 | 0.737879 | 0.908112 | 0.749335 | 0.994980
+0.05 | 0.993601 | 0.751885 | 0.896260 | 0.749841 | 0.995177 0.10 |
+0.992660 | 0.729775 | 0.883345 | 0.741173 | 0.993969 0.20 | 0.980115 |
+0.671520 | 0.836320 | 0.699476 | 0.980613 0.50 | 0.865160 | 0.402686 |
+0.625147 | 0.417951 | 0.875705
+
+Interpretation: Performance remains broadly stable under mild
+perturbations, then drops under stronger synthetic noise. At noise level
+0.5, accuracy falls to about 86.52% and macro F1 to about 41.80%.
+
+Limitation: This is a controlled synthetic perturbation test. It does
+not prove robustness against every real-world network shift or
+cyberattack.
+
+11. TEMPERATURE SCALING / CALIBRATION
+
+Purpose: Evaluate whether predicted confidence values correspond better
+to empirical correctness. Temperature scaling adjusts logits before
+Softmax; it is a post-processing calibration method and does not retrain
+the classifier.
+
+Validation-selected temperature: T = 1.084950
+
+Test metrics before -> after: - Accuracy: 0.993067 -> 0.993067 - Macro
+F1: 0.747178 -> 0.747178 - ECE: 0.002812 -> 0.002494 - Brier score:
+0.008024 -> 0.007942 - NLL: 0.014493 -> 0.014359
+
+Interpretation: Temperature scaling produced a modest improvement in
+calibration metrics while leaving predicted classes, accuracy, and macro
+F1 unchanged. ECE improved by approximately 11.29%; Brier score improved
+by approximately 1.02%; NLL improved by approximately 0.93%.
+
+12. OUT-OF-DISTRIBUTION (OOD) DETECTION
+
+Purpose: Assess whether the model can distinguish familiar
+in-distribution (ID) samples from perturbed samples treated as synthetic
+OOD.
+
+Methods compared: A) MSP (Maximum Softmax Probability) Score: 1 -
+maximum predicted softmax probability. A larger score indicates lower
+maximum confidence and is treated as more OOD.
+
+B)  Predictive Entropy Measures uncertainty across the predicted
+    class-probability distribution. Higher entropy indicates a more
+    spread-out probability distribution and is treated as more OOD.
+
+C)  Energy score Calculated from the model’s raw logits using negative
+    log-sum-exp. The implementation’s score orientation treats higher
+    energy score as more OOD.
+
+Thresholds: Thresholds were determined from the 95th percentile of ID
+validation scores. Observed thresholds: - MSP: 0.002037 - Predictive
+Entropy: 0.006782 - Energy: -7.153164
+
+Synthetic OOD generation: Gaussian noise was added to preprocessed test
+samples at levels 1, 2, and 3. These perturbed samples were used as
+synthetic OOD examples.
+
+OOD comparison results: Noise | Method | AUROC | AUPR | FPR@95TPR | OOD
+Detection Rate | ID FPR 1 | MSP | 0.6917 | 0.7478 | 0.9723 | 0.3863 |
+0.0503 1 | Predictive Entropy | 0.6908 | 0.7527 | 0.9675 | 0.3923 |
+0.0500 1 | Energy | 0.5832 | 0.6848 | 0.9484 | 0.2986 | 0.0499 2 | MSP |
+0.5643 | 0.6890 | 1.0000 | 0.3736 | 0.0503 2 | Predictive Entropy |
+0.5610 | 0.6881 | 1.0000 | 0.3746 | 0.0500 2 | Energy | 0.3349 | 0.4977
+| 1.0000 | 0.1412 | 0.0499 3 | MSP | 0.4537 | 0.6268 | 1.0000 | 0.3103 |
+0.0503 3 | Predictive Entropy | 0.4495 | 0.6170 | 1.0000 | 0.3098 |
+0.0500 3 | Energy | 0.1752 | 0.3784 | 1.0000 | 0.0558 | 0.0499
+
+Interpretation: MSP and Predictive Entropy performed similarly in this
+experiment. Energy was weaker on these synthetic perturbations. OOD
+separation generally deteriorated as noise level increased. The results
+suggest that the classifier can remain overconfident on some unfamiliar
+inputs.
+
+Important limitation: The OOD samples were created by perturbing
+CICIDS2017 test examples with Gaussian noise. They are not a separate
+real-world dataset of unseen attack families. Conclusions must be
+limited to this synthetic OOD setup.
+
+13. SOFTWARE AND ENVIRONMENT
+
+Observed development environment: - Operating system: Windows
+(PowerShell) - Python: 3.11 - Virtual environment: venv - TensorFlow /
+Keras 3 - NumPy - pandas - scikit-learn - Matplotlib - Seaborn -
+Streamlit was installed in the development environment; confirm whether
+it is part of the final submitted application.
+
+The exact pinned dependency versions should be obtained from the active
+project environment rather than guessed. To export them from the
+activated venv, run: python -m pip freeze > requirements.txt
+
+To inspect Python and key package versions: python –version python -m
+pip show tensorflow numpy pandas scikit-learn matplotlib seaborn
+
+14. IMPORTANT FILES AND OUTPUTS
+
+Project source scripts (names confirmed during development): -
+src/feature_analysis.py - src/feature_reduction.py -
+src/preprocessing.py - src/ood_detection.py -
+src/validate_cleaned_dataset.py
+
+Other source scripts may exist in src/. Inspect the folder before
+preparing the final submission inventory.
+
+Data and model artifacts (stored on E: to reduce pressure on C:): -
+E:\Trustworthy_AI_Cybersecurity\processed\X_train.npy -
+E:\Trustworthy_AI_Cybersecurity\processed\y_train.npy -
+E:\Trustworthy_AI_Cybersecurity\processed\X_val.npy -
+E:\Trustworthy_AI_Cybersecurity\processed\y_val.npy -
+E:\Trustworthy_AI_Cybersecurity\processed\X_test.npy -
+E:\Trustworthy_AI_Cybersecurity\processed\y_test.npy -
+E:\Trustworthy_AI_Cybersecurity\processed\robust_scaler.pkl -
+E:\Trustworthy_AI_Cybersecurity\processed\label_mapping.json -
+E:\Trustworthy_AI_Cybersecurity\processed\log_features.json -
+E:\Trustworthy_AI_Cybersecurity\models\best_mlp_model.keras -
+E:\Trustworthy_AI_Cybersecurity\models\final_mlp_model.keras -
+E:\Trustworthy_AI_Cybersecurity\models\mlp_training_history.csv
+
+Results folder:
+C:\Users\User\Downloads\Trustworthy_AI_Cybersecurity\results
+
+Known result files include: - mlp_classification_report.csv -
+mlp_confusion_matrix.csv - mlp_confusion_matrix.png -
+mlp_test_metrics.json - gaussian_noise_robustness.csv -
+gaussian_noise_performance_drop.csv - gaussian_noise_robustness.png -
+calibration_comparison.csv - calibration_per_class.csv -
+reliability_bins_before.csv - reliability_bins_after.csv -
+calibration_reliability_diagram.png -
+calibration_metrics_comparison.png -
+calibration_confidence_distribution.png -
+calibration_per_class_comparison.png - calibration_summary.json -
+ood_detection_metrics.csv - ood_detection_summary.json -
+ood_threshold_comparison.csv - ood_score_distribution_summary.csv -
+ood_roc_curves.png - ood_precision_recall_curves.png -
+ood_confidence_distributions.png - ood_metrics_comparison.png -
+ood_confusion_matrices.png - ood_comparison_AUPR.png -
+ood_comparison_AUROC.png - ood_comparison_FPR_95TPR.png -
+ood_comparison_OOD_Detection_Rate.png
+
+Other audit reports: - missing_values_report.csv -
+infinity_values_report.csv - label_report.csv -
+label_mapping_audit.csv - feature_removal_report.csv -
+class_distribution_report.csv
+
+15. LIMITATIONS TO STATE IN THE REPORT
+
+1.  Severe class imbalance affects macro performance and rare-class
+    reliability.
+
+2.  Heartbleed has only one test sample; this is insufficient for a
+    strong generalization claim.
+
+3.  Bot has low precision despite high recall, indicating many false
+    positives.
+
+4.  Infiltration has very small support and unstable metrics.
+
+5.  Gaussian-noise robustness is a synthetic stress test, not a complete
+    real-world robustness evaluation.
+
+6.  OOD data is synthetic Gaussian-perturbed ID data, not a separate
+    dataset of genuinely unseen attack types.
+
+7.  The 10-class experiment excludes five original dataset labels;
+    conclusions apply only to the selected classes.
+
+8.  High weighted metrics should not be interpreted as equally strong
+    performance on every class.
+
+9.  REPORT AND PRESENTATION CHECKLIST
+
+-   Explain why network intrusion detection matters.
+-   Describe CICIDS2017 and clearly state the selected 10 classes.
+-   Report excluded labels transparently.
+-   Explain cleaning, feature reduction, transformations, and split
+    strategy.
+-   Include an MLP architecture diagram/table with every layer and
+    dropout rate.
+-   Explain class imbalance and class weights.
+-   Report accuracy alongside macro and weighted precision/recall/F1.
+-   Include confusion matrix and per-class metrics.
+-   Include Gaussian-noise robustness plot and explain the performance
+    drop.
+-   Include calibration comparison and reliability diagram.
+-   Include OOD method comparison (MSP, Entropy, Energy).
+-   Explain the synthetic nature of the OOD test.
+-   Include limitations and future work.
+-   Ensure every reported number matches the saved result files.
+-   Add exact dependency versions from requirements.txt.
+-   Add references for CICIDS2017 and any external methods used.
+
+17. COMMANDS FOR ENVIRONMENT RECORD
+
+Run these from the project root with the virtual environment activated:
+
+    python --version
+    python -m pip freeze > requirements.txt
+    python -m pip show tensorflow numpy pandas scikit-learn matplotlib seaborn
+
+18. FINAL SCIENTIFIC CAUTION
+
+The project demonstrates a working multiclass MLP pipeline and evaluates
+several trustworthiness dimensions. It should not be described as a
+production-ready intrusion prevention system. The results are specific
+to the selected CICIDS2017 classes, the preprocessing pipeline, the
+trained model, and the synthetic robustness/OOD tests described above.

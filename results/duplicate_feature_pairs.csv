@@ -1,0 +1,34 @@
+Duplicate Feature,Identical To
+Bwd URG Flags,Bwd PSH Flags
+SYN Flag Count,Fwd PSH Flags
+CWE Flag Count,Fwd URG Flags
+Fwd Header Length.1,Fwd Header Length
+Fwd Avg Bytes/Bulk,Bwd PSH Flags
+Fwd Avg Bytes/Bulk,Bwd URG Flags
+Fwd Avg Packets/Bulk,Bwd PSH Flags
+Fwd Avg Packets/Bulk,Bwd URG Flags
+Fwd Avg Packets/Bulk,Fwd Avg Bytes/Bulk
+Fwd Avg Bulk Rate,Bwd PSH Flags
+Fwd Avg Bulk Rate,Bwd URG Flags
+Fwd Avg Bulk Rate,Fwd Avg Bytes/Bulk
+Fwd Avg Bulk Rate,Fwd Avg Packets/Bulk
+Bwd Avg Bytes/Bulk,Bwd PSH Flags
+Bwd Avg Bytes/Bulk,Bwd URG Flags
+Bwd Avg Bytes/Bulk,Fwd Avg Bytes/Bulk
+Bwd Avg Bytes/Bulk,Fwd Avg Packets/Bulk
+Bwd Avg Bytes/Bulk,Fwd Avg Bulk Rate
+Bwd Avg Packets/Bulk,Bwd PSH Flags
+Bwd Avg Packets/Bulk,Bwd URG Flags
+Bwd Avg Packets/Bulk,Fwd Avg Bytes/Bulk
+Bwd Avg Packets/Bulk,Fwd Avg Packets/Bulk
+Bwd Avg Packets/Bulk,Fwd Avg Bulk Rate
+Bwd Avg Packets/Bulk,Bwd Avg Bytes/Bulk
+Bwd Avg Bulk Rate,Bwd PSH Flags
+Bwd Avg Bulk Rate,Bwd URG Flags
+Bwd Avg Bulk Rate,Fwd Avg Bytes/Bulk
+Bwd Avg Bulk Rate,Fwd Avg Packets/Bulk
+Bwd Avg Bulk Rate,Fwd Avg Bulk Rate
+Bwd Avg Bulk Rate,Bwd Avg Bytes/Bulk
+Bwd Avg Bulk Rate,Bwd Avg Packets/Bulk
+Subflow Fwd Packets,Total Fwd Packets
+Subflow Bwd Packets,Total Backward Packets

@@ -1,0 +1,27 @@
+Highly Correlated Features
+Total Backward Packets
+Total Length of Bwd Packets
+Fwd Packet Length Std
+Bwd Packet Length Mean
+Bwd Packet Length Std
+Fwd IAT Total
+Fwd IAT Max
+Bwd Header Length
+Fwd Packets/s
+Max Packet Length
+Packet Length Std
+SYN Flag Count
+CWE Flag Count
+ECE Flag Count
+Average Packet Size
+Avg Fwd Segment Size
+Avg Bwd Segment Size
+Fwd Header Length.1
+Subflow Fwd Packets
+Subflow Fwd Bytes
+Subflow Bwd Packets
+Subflow Bwd Bytes
+min_seg_size_forward
+Idle Mean
+Idle Max
+Idle Min

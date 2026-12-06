@@ -1,0 +1,7 @@
+{
+    "optimal_temperature": 1.0849496507208536,
+    "validation_nll": 0.014281209004045751,
+    "calibration_method": "Temperature Scaling",
+    "optimization_dataset": "Validation Set",
+    "evaluation_dataset": "Test Set"
+}

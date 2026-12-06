@@ -1,0 +1,14 @@
+Feature,Reason
+Bwd PSH Flags,Constant Feature
+Bwd URG Flags,Constant Feature
+Fwd Avg Bytes/Bulk,Constant Feature
+Fwd Avg Packets/Bulk,Constant Feature
+Fwd Avg Bulk Rate,Constant Feature
+Bwd Avg Bytes/Bulk,Constant Feature
+Bwd Avg Packets/Bulk,Constant Feature
+Bwd Avg Bulk Rate,Constant Feature
+SYN Flag Count,Duplicate Feature
+CWE Flag Count,Duplicate Feature
+Fwd Header Length.1,Duplicate Feature
+Subflow Fwd Packets,Duplicate Feature
+Subflow Bwd Packets,Duplicate Feature
