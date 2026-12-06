@@ -19,6 +19,7 @@ In addition to model evaluation, the project investigates important Trustworthy 
 ## Key Components
 
 ### 1. Data Inspection and Preparation
+### DATASET LINK[https://www.kaggle.com/datasets/shadman1028/cicids2017-official-flow-feature-csv-files]
 - Dataset inspection and analysis.
 - Missing and infinite values detection.
 - Duplicate and constant feature analysis.
